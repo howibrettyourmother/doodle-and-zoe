@@ -16,83 +16,287 @@ var mute = false;
 var firstInput = false;
 
 /* ---------------- World / floor plan ---------------- */
-/* Stylized one-floor layout from the vacuum-map room list:
-   kitchen + dining + living across the top, a hallway, then
-   the bedroom wing with baths. Not traced from the private
-   screenshot (shapes are a reconstruction). */
-var WW = 1680, WH = 980;
-var WALL_T = 16;
+/* Floor plan traced from the Saros 20 vacuum map (room shapes,
+   doorways, and the dock in the dining room). No house photos included. */
+var WW = 1170, WH = 1100;
+var WALL_T = 14;
+var CELL = 4;
 
 var ROOMS = [
-  { id:"kitchen",    name:"Kitchen",         x:40,   y:40,  w:480, h:460, floor:"#f6e287", trim:"#e0c34a" },
-  { id:"dining",     name:"Dining",          x:520,  y:40,  w:360, h:460, floor:"#f3c49a", trim:"#d89a68" },
-  { id:"living",     name:"Living Room",     x:880,  y:40,  w:760, h:460, floor:"#a9d39a", trim:"#7eac70" },
-  { id:"hall",       name:"Hallway",         x:40,   y:500, w:1600,h:140, floor:"#e8d9bd", trim:"#cbb892" },
-  { id:"masterBath", name:"Master Bath",     x:40,   y:640, w:260, h:300, floor:"#b8e3e6", trim:"#7ebbc0" },
-  { id:"master",     name:"Master Bedroom",  x:300,  y:640, w:460, h:300, floor:"#e3c3ee", trim:"#c094d0" },
-  { id:"alex",       name:"Alex's Bedroom",  x:760,  y:640, w:360, h:300, floor:"#9cc8f0", trim:"#6ea3d4" },
-  { id:"kidsBath",   name:"Kids Bathroom",   x:1120, y:640, w:200, h:300, floor:"#b4e6de", trim:"#7cc4b8" },
-  { id:"zoe",        name:"Zoe's Bedroom",   x:1320, y:640, w:320, h:300, floor:"#f7b3d0", trim:"#e084aa" }
+  {id:"kitchen",name:"Kitchen",x:140,y:8,w:368,h:564,cx:338,cy:270,floor:"#8fc0f0",trim:"#5a8fc8",rects:[{"x":140,"y":8,"w":368,"h":112},{"x":140,"y":120,"w":36,"h":4},{"x":208,"y":120,"w":300,"h":4},{"x":140,"y":124,"w":32,"h":16},{"x":212,"y":124,"w":296,"h":152},{"x":172,"y":128,"w":4,"h":140},{"x":208,"y":128,"w":4,"h":408},{"x":176,"y":132,"w":32,"h":136},{"x":148,"y":140,"w":24,"h":4},{"x":152,"y":144,"w":20,"h":124},{"x":184,"y":268,"w":24,"h":4},{"x":188,"y":272,"w":20,"h":200},{"x":212,"y":276,"w":56,"h":4},{"x":276,"y":276,"w":232,"h":4},{"x":212,"y":280,"w":52,"h":256},{"x":280,"y":280,"w":228,"h":256},{"x":264,"y":288,"w":4,"h":248},{"x":276,"y":288,"w":4,"h":248},{"x":268,"y":292,"w":8,"h":244},{"x":192,"y":472,"w":16,"h":52},{"x":204,"y":524,"w":4,"h":12},{"x":340,"y":536,"w":168,"h":28},{"x":340,"y":564,"w":164,"h":4},{"x":392,"y":568,"w":4,"h":4}]},
+  {id:"dining",name:"Dining",x:16,y:468,w:496,h:352,cx:242,cy:666,floor:"#e8c56a",trim:"#c9a040",rects:[{"x":16,"y":468,"w":172,"h":352},{"x":188,"y":472,"w":4,"h":348},{"x":192,"y":524,"w":12,"h":296},{"x":204,"y":536,"w":136,"h":32},{"x":204,"y":568,"w":76,"h":4},{"x":296,"y":568,"w":96,"h":4},{"x":396,"y":568,"w":112,"h":72},{"x":204,"y":572,"w":72,"h":60},{"x":300,"y":572,"w":96,"h":248},{"x":276,"y":584,"w":4,"h":236},{"x":296,"y":584,"w":4,"h":236},{"x":280,"y":588,"w":4,"h":232},{"x":284,"y":592,"w":8,"h":228},{"x":292,"y":596,"w":4,"h":224},{"x":204,"y":632,"w":44,"h":4},{"x":260,"y":632,"w":16,"h":4},{"x":204,"y":636,"w":40,"h":184},{"x":264,"y":636,"w":12,"h":184},{"x":396,"y":640,"w":108,"h":24},{"x":244,"y":644,"w":4,"h":40},{"x":260,"y":644,"w":4,"h":44},{"x":248,"y":648,"w":4,"h":16},{"x":256,"y":648,"w":4,"h":36},{"x":252,"y":652,"w":4,"h":8},{"x":396,"y":664,"w":104,"h":156},{"x":248,"y":668,"w":4,"h":12},{"x":252,"y":672,"w":4,"h":8},{"x":500,"y":672,"w":4,"h":4},{"x":500,"y":684,"w":8,"h":80},{"x":244,"y":692,"w":4,"h":128},{"x":260,"y":692,"w":4,"h":128},{"x":248,"y":696,"w":4,"h":124},{"x":256,"y":696,"w":4,"h":124},{"x":252,"y":700,"w":4,"h":120},{"x":500,"y":764,"w":4,"h":56},{"x":504,"y":772,"w":4,"h":48},{"x":508,"y":808,"w":4,"h":12}]},
+  {id:"living",name:"Living Room",x:500,y:416,w:276,h:400,cx:634,cy:634,floor:"#6ad8d0",trim:"#3aafa8",rects:[{"x":516,"y":416,"w":12,"h":392},{"x":508,"y":420,"w":8,"h":388},{"x":528,"y":420,"w":48,"h":172},{"x":724,"y":460,"w":44,"h":40},{"x":720,"y":472,"w":4,"h":336},{"x":576,"y":476,"w":16,"h":116},{"x":672,"y":476,"w":12,"h":332},{"x":708,"y":476,"w":12,"h":332},{"x":592,"y":480,"w":4,"h":192},{"x":668,"y":480,"w":4,"h":4},{"x":684,"y":480,"w":4,"h":328},{"x":704,"y":480,"w":4,"h":328},{"x":596,"y":484,"w":4,"h":188},{"x":700,"y":484,"w":4,"h":324},{"x":600,"y":488,"w":72,"h":188},{"x":688,"y":488,"w":12,"h":320},{"x":724,"y":500,"w":40,"h":308},{"x":504,"y":564,"w":4,"h":4},{"x":764,"y":588,"w":4,"h":8},{"x":528,"y":592,"w":32,"h":4},{"x":580,"y":592,"w":12,"h":4},{"x":528,"y":596,"w":28,"h":32},{"x":584,"y":596,"w":8,"h":80},{"x":556,"y":604,"w":4,"h":20},{"x":764,"y":604,"w":4,"h":204},{"x":580,"y":608,"w":4,"h":200},{"x":560,"y":612,"w":4,"h":28},{"x":576,"y":612,"w":4,"h":196},{"x":564,"y":616,"w":12,"h":24},{"x":528,"y":628,"w":24,"h":12},{"x":504,"y":640,"w":4,"h":44},{"x":528,"y":640,"w":20,"h":168},{"x":768,"y":648,"w":4,"h":72},{"x":772,"y":652,"w":4,"h":8},{"x":500,"y":664,"w":4,"h":8},{"x":772,"y":664,"w":4,"h":52},{"x":500,"y":676,"w":4,"h":8},{"x":584,"y":676,"w":4,"h":132},{"x":604,"y":676,"w":68,"h":132},{"x":572,"y":684,"w":4,"h":124},{"x":568,"y":688,"w":4,"h":120},{"x":588,"y":688,"w":4,"h":120},{"x":600,"y":688,"w":4,"h":120},{"x":548,"y":692,"w":20,"h":116},{"x":592,"y":692,"w":8,"h":116},{"x":768,"y":724,"w":4,"h":84},{"x":772,"y":728,"w":4,"h":80},{"x":504,"y":764,"w":4,"h":8},{"x":512,"y":808,"w":8,"h":4},{"x":512,"y":812,"w":4,"h":4}]},
+  {id:"hall",name:"Hallway",x:508,y:8,w:500,h:640,cx:742,cy:350,floor:"#e09070",trim:"#c07050",rects:[{"x":720,"y":8,"w":212,"h":32},{"x":932,"y":12,"w":4,"h":240},{"x":720,"y":40,"w":8,"h":420},{"x":892,"y":40,"w":40,"h":4},{"x":896,"y":44,"w":36,"h":8},{"x":900,"y":52,"w":32,"h":4},{"x":904,"y":56,"w":12,"h":4},{"x":920,"y":56,"w":12,"h":4},{"x":908,"y":60,"w":12,"h":4},{"x":924,"y":60,"w":8,"h":20},{"x":912,"y":64,"w":12,"h":4},{"x":916,"y":68,"w":8,"h":4},{"x":920,"y":72,"w":4,"h":4},{"x":928,"y":80,"w":4,"h":172},{"x":728,"y":84,"w":60,"h":4},{"x":728,"y":88,"w":28,"h":4},{"x":768,"y":88,"w":12,"h":4},{"x":728,"y":92,"w":24,"h":4},{"x":728,"y":96,"w":8,"h":4},{"x":728,"y":100,"w":4,"h":4},{"x":924,"y":192,"w":4,"h":28},{"x":716,"y":200,"w":4,"h":276},{"x":920,"y":200,"w":4,"h":20},{"x":508,"y":204,"w":188,"h":212},{"x":712,"y":204,"w":4,"h":272},{"x":916,"y":204,"w":4,"h":16},{"x":696,"y":208,"w":16,"h":268},{"x":912,"y":208,"w":4,"h":12},{"x":900,"y":212,"w":12,"h":8},{"x":728,"y":236,"w":4,"h":76},{"x":732,"y":240,"w":24,"h":72},{"x":928,"y":296,"w":4,"h":224},{"x":920,"y":300,"w":8,"h":224},{"x":932,"y":300,"w":4,"h":180},{"x":756,"y":304,"w":4,"h":8},{"x":916,"y":304,"w":4,"h":220},{"x":752,"y":312,"w":4,"h":4},{"x":936,"y":312,"w":8,"h":168},{"x":972,"y":312,"w":4,"h":124},{"x":988,"y":312,"w":4,"h":128},{"x":944,"y":316,"w":28,"h":120},{"x":976,"y":316,"w":12,"h":116},{"x":748,"y":340,"w":8,"h":12},{"x":728,"y":344,"w":4,"h":116},{"x":732,"y":352,"w":20,"h":108},{"x":864,"y":352,"w":12,"h":200},{"x":752,"y":356,"w":8,"h":104},{"x":876,"y":356,"w":40,"h":168},{"x":760,"y":360,"w":104,"h":100},{"x":992,"y":388,"w":8,"h":48},{"x":1004,"y":404,"w":4,"h":12},{"x":1000,"y":412,"w":4,"h":20},{"x":508,"y":416,"w":8,"h":4},{"x":528,"y":416,"w":168,"h":4},{"x":576,"y":420,"w":120,"h":56},{"x":1004,"y":424,"w":4,"h":4},{"x":980,"y":432,"w":8,"h":4},{"x":944,"y":436,"w":24,"h":4},{"x":984,"y":436,"w":4,"h":4},{"x":992,"y":436,"w":4,"h":4},{"x":944,"y":440,"w":20,"h":8},{"x":944,"y":448,"w":16,"h":32},{"x":960,"y":452,"w":4,"h":32},{"x":720,"y":460,"w":4,"h":12},{"x":768,"y":460,"w":96,"h":104},{"x":964,"y":460,"w":4,"h":24},{"x":988,"y":460,"w":16,"h":20},{"x":968,"y":464,"w":20,"h":16},{"x":1004,"y":464,"w":4,"h":4},{"x":592,"y":476,"w":80,"h":4},{"x":684,"y":476,"w":24,"h":4},{"x":596,"y":480,"w":72,"h":4},{"x":688,"y":480,"w":16,"h":4},{"x":940,"y":480,"w":8,"h":4},{"x":952,"y":480,"w":8,"h":4},{"x":968,"y":480,"w":4,"h":4},{"x":980,"y":480,"w":4,"h":4},{"x":600,"y":484,"w":72,"h":4},{"x":688,"y":484,"w":12,"h":4},{"x":764,"y":500,"w":4,"h":88},{"x":876,"y":524,"w":12,"h":8},{"x":864,"y":552,"w":4,"h":4},{"x":768,"y":564,"w":72,"h":16},{"x":768,"y":580,"w":68,"h":4},{"x":768,"y":584,"w":56,"h":24},{"x":764,"y":596,"w":4,"h":8},{"x":768,"y":608,"w":4,"h":40}]},
+  {id:"zoe",name:"Zoe's Bedroom",x:728,y:40,w:208,h:320,cx:826,cy:198,floor:"#3ad0c8",trim:"#1aa8a0",rects:[{"x":728,"y":40,"w":164,"h":44},{"x":892,"y":44,"w":4,"h":144},{"x":896,"y":52,"w":4,"h":132},{"x":900,"y":56,"w":4,"h":124},{"x":904,"y":60,"w":4,"h":120},{"x":908,"y":64,"w":4,"h":116},{"x":912,"y":68,"w":4,"h":116},{"x":916,"y":72,"w":4,"h":116},{"x":920,"y":76,"w":4,"h":116},{"x":924,"y":80,"w":4,"h":112},{"x":788,"y":84,"w":44,"h":32},{"x":836,"y":84,"w":56,"h":52},{"x":756,"y":88,"w":12,"h":216},{"x":780,"y":88,"w":8,"h":64},{"x":832,"y":88,"w":4,"h":56},{"x":752,"y":92,"w":4,"h":148},{"x":768,"y":92,"w":12,"h":72},{"x":736,"y":96,"w":16,"h":144},{"x":732,"y":100,"w":4,"h":140},{"x":728,"y":104,"w":4,"h":132},{"x":788,"y":116,"w":20,"h":4},{"x":816,"y":116,"w":16,"h":4},{"x":788,"y":120,"w":16,"h":32},{"x":820,"y":120,"w":12,"h":28},{"x":804,"y":132,"w":4,"h":28},{"x":816,"y":132,"w":4,"h":228},{"x":808,"y":136,"w":8,"h":36},{"x":840,"y":136,"w":52,"h":216},{"x":836,"y":140,"w":4,"h":4},{"x":820,"y":148,"w":8,"h":212},{"x":800,"y":152,"w":4,"h":4},{"x":836,"y":152,"w":4,"h":24},{"x":832,"y":160,"w":4,"h":12},{"x":768,"y":164,"w":8,"h":12},{"x":828,"y":164,"w":4,"h":4},{"x":812,"y":172,"w":4,"h":4},{"x":768,"y":176,"w":4,"h":184},{"x":772,"y":180,"w":44,"h":180},{"x":828,"y":180,"w":12,"h":180},{"x":892,"y":204,"w":4,"h":152},{"x":896,"y":208,"w":4,"h":148},{"x":900,"y":220,"w":28,"h":80},{"x":928,"y":252,"w":8,"h":24},{"x":928,"y":276,"w":4,"h":20},{"x":900,"y":300,"w":20,"h":4},{"x":760,"y":304,"w":8,"h":56},{"x":900,"y":304,"w":16,"h":52},{"x":728,"y":312,"w":24,"h":28},{"x":756,"y":312,"w":4,"h":44},{"x":752,"y":316,"w":4,"h":24},{"x":728,"y":340,"w":20,"h":4},{"x":732,"y":344,"w":16,"h":8},{"x":752,"y":352,"w":4,"h":4},{"x":840,"y":352,"w":24,"h":8},{"x":876,"y":352,"w":16,"h":4}]},
+  {id:"alex",name:"Alex's Bedroom",x:932,y:8,w:236,h:404,cx:1042,cy:190,floor:"#7eb6f0",trim:"#4a88c8",rects:[{"x":932,"y":8,"w":212,"h":4},{"x":936,"y":12,"w":208,"h":164},{"x":936,"y":176,"w":112,"h":136},{"x":1056,"y":176,"w":88,"h":4},{"x":1060,"y":180,"w":88,"h":32},{"x":1148,"y":184,"w":4,"h":24},{"x":1056,"y":188,"w":4,"h":224},{"x":1152,"y":188,"w":12,"h":20},{"x":1048,"y":192,"w":8,"h":220},{"x":1164,"y":192,"w":4,"h":16},{"x":1060,"y":212,"w":84,"h":184},{"x":1144,"y":216,"w":4,"h":24},{"x":932,"y":276,"w":4,"h":24},{"x":944,"y":312,"w":28,"h":4},{"x":976,"y":312,"w":12,"h":4},{"x":992,"y":312,"w":56,"h":76},{"x":1060,"y":396,"w":28,"h":16}]},
+  {id:"kidsBath",name:"Kids Bathroom",x:1000,y:388,w:144,h:128,cx:1070,cy:454,floor:"#7ae0d6",trim:"#40b8b0",rects:[{"x":1000,"y":388,"w":48,"h":16},{"x":1088,"y":396,"w":56,"h":120},{"x":1000,"y":404,"w":4,"h":8},{"x":1008,"y":404,"w":40,"h":112},{"x":1048,"y":412,"w":40,"h":104},{"x":1004,"y":416,"w":4,"h":8},{"x":1004,"y":428,"w":4,"h":36},{"x":1004,"y":468,"w":4,"h":48},{"x":1000,"y":480,"w":4,"h":36}]},
+  {id:"master",name:"Master Bedroom",x:772,y:480,w:372,h:376,cx:982,cy:674,floor:"#a8c8ee",trim:"#6a94c0",rects:[{"x":932,"y":480,"w":8,"h":332},{"x":948,"y":480,"w":4,"h":332},{"x":972,"y":480,"w":8,"h":332},{"x":984,"y":480,"w":16,"h":332},{"x":940,"y":484,"w":8,"h":328},{"x":952,"y":484,"w":20,"h":328},{"x":980,"y":484,"w":4,"h":328},{"x":1000,"y":516,"w":144,"h":152},{"x":928,"y":520,"w":4,"h":292},{"x":888,"y":524,"w":40,"h":288},{"x":876,"y":532,"w":12,"h":280},{"x":868,"y":552,"w":8,"h":260},{"x":864,"y":556,"w":4,"h":256},{"x":840,"y":564,"w":24,"h":248},{"x":836,"y":580,"w":4,"h":232},{"x":824,"y":584,"w":12,"h":228},{"x":772,"y":608,"w":52,"h":44},{"x":776,"y":652,"w":48,"h":72},{"x":772,"y":660,"w":4,"h":4},{"x":1000,"y":668,"w":44,"h":180},{"x":1052,"y":668,"w":92,"h":188},{"x":1044,"y":676,"w":8,"h":180},{"x":772,"y":716,"w":4,"h":8},{"x":816,"y":724,"w":8,"h":4},{"x":820,"y":728,"w":4,"h":80},{"x":1004,"y":848,"w":40,"h":8}]},
+  {id:"masterBath",name:"Master Bath",x:776,y:808,w:368,h:260,cx:950,cy:942,floor:"#e8a894",trim:"#c07868",rects:[{"x":776,"y":808,"w":48,"h":256},{"x":824,"y":812,"w":176,"h":36},{"x":824,"y":848,"w":104,"h":4},{"x":932,"y":848,"w":72,"h":4},{"x":824,"y":852,"w":100,"h":212},{"x":936,"y":852,"w":52,"h":4},{"x":996,"y":852,"w":8,"h":4},{"x":936,"y":856,"w":48,"h":28},{"x":1000,"y":856,"w":144,"h":208},{"x":924,"y":860,"w":4,"h":204},{"x":932,"y":860,"w":4,"h":204},{"x":984,"y":860,"w":4,"h":204},{"x":996,"y":860,"w":4,"h":204},{"x":928,"y":864,"w":4,"h":200},{"x":988,"y":864,"w":8,"h":200},{"x":936,"y":884,"w":20,"h":180},{"x":956,"y":892,"w":28,"h":172},{"x":904,"y":1064,"w":16,"h":4}]}
 ];
 var ROOM_BY = {};
 for (var i=0;i<ROOMS.length;i++) ROOM_BY[ROOMS[i].id] = ROOMS[i];
+ROOM_BY.living.cy = 545;
+ROOM_BY.kidsBath.name = "Kids Bath";
+ROOM_BY.hall.cy = 300;
+ROOM_BY.hall.cx = 700;
 
-var DOCK = { x: 820, y: 522, w: 100, h: 96 };
+var DOCK = {"x":272,"y":548,"w":56,"h":58};
 
-var FURN = [
-  { x:190,y:200,w:200,h:88,  c:"#d9b07a", k:"island" },
-  { x:610,y:190,w:190,h:130, c:"#c4895a", k:"table" },
-  { x:1040,y:80,w:300,h:66,  c:"#6d8f58", k:"couch" },
-  { x:1490,y:150,w:66,h:220, c:"#6d8f58", k:"couch" },
-  { x:1140,y:210,w:150,h:78, c:"#c4895a", k:"table" },
-  { x:70, y:680,w:130,h:48,  c:"#86c5c8", k:"vanity" },
-  { x:70, y:860,w:160,h:60,  c:"#9ad0d3", k:"tub" },
-  { x:400,y:700,w:230,h:150, c:"#c48fd4", k:"bed" },
-  { x:840,y:700,w:200,h:150, c:"#6aa6d8", k:"bed" },
-  { x:1140,y:680,w:160,h:48, c:"#7cc4b8", k:"vanity" },
-  { x:1380,y:700,w:200,h:150, c:"#e878a8", k:"bed" }
-];
+var FURN = [{"x":268,"y":300,"w":120,"h":78,"c":"#d9b07a","k":"island"},{"x":200,"y":28,"w":220,"h":32,"c":"#c8b48a","k":"counter"},{"x":300,"y":660,"w":110,"h":110,"c":"#c4895a","k":"table"},{"x":580,"y":700,"w":140,"h":56,"c":"#4e9a8e","k":"couch"},{"x":620,"y":620,"w":90,"h":54,"c":"#c4895a","k":"table"},{"x":790,"y":130,"w":90,"h":130,"c":"#2cb8ae","k":"bed"},{"x":1000,"y":80,"w":100,"h":140,"c":"#6aa6d8","k":"bed"},{"x":1080,"y":40,"w":60,"h":50,"c":"#8eb4d8","k":"desk"},{"x":930,"y":620,"w":140,"h":110,"c":"#8eb0d6","k":"bed"},{"x":1080,"y":472,"w":52,"h":28,"c":"#7cc4b8","k":"vanity"},{"x":800,"y":930,"w":110,"h":40,"c":"#d4a090","k":"vanity"},{"x":1000,"y":980,"w":90,"h":50,"c":"#e0b0a0","k":"tub"},{"x":441,"y":370,"w":58,"h":154,"c":"#c44a4a","k":"nogo"},{"x":175,"y":117,"w":24,"h":16,"c":"#c44a4a","k":"nogo"}];
 
-var RUGS = [
-  { x:1020, y:160, w:380, h:250, c:"#d9a15c" },
-  { x:1360, y:850, w:200, h:70,  c:"#f08bb8" },
-  { x:800,  y:850, w:180, h:70,  c:"#6aa6d8" }
-];
+var RUGS = [{"x":560,"y":500,"w":180,"h":170,"c":"#d98a68"}];
+
+var DOORS = [{"a":"kitchen","b":"hall","orient":"v","x":506,"y":210,"len":100},{"a":"kitchen","b":"dining","orient":"h","x":348,"y":568,"len":150},{"a":"dining","b":"living","orient":"v","x":508,"y":580,"len":220},{"a":"living","b":"hall","orient":"h","x":520,"y":416,"len":110},{"a":"hall","b":"zoe","orient":"h","x":780,"y":360,"len":90},{"a":"hall","b":"alex","orient":"h","x":932,"y":312,"len":80},{"a":"hall","b":"kidsBath","orient":"v","x":1000,"y":392,"len":80},{"a":"hall","b":"master","orient":"h","x":772,"y":608,"len":80},{"a":"master","b":"masterBath","orient":"h","x":860,"y":812,"len":160}];
 
 var WALLS = [];
-function addWall(x,y,w,h){ if(w>0&&h>0) WALLS.push({x:x,y:y,w:w,h:h}); }
-function wallDoors(x,y,w,h,doors,horiz){
-  doors = doors.slice().sort(function(a,b){ return a.a-b.a; });
-  if (horiz){
-    var cx = x;
-    for (var i=0;i<doors.length;i++){
-      addWall(cx, y, doors[i].a-cx, h);
-      cx = doors[i].b;
+var ROOM_GRID = null, BLOCK_GRID = null, GW = 0, GH = 0;
+
+function inDoorOpening(px,py,pad){
+  pad = pad||12;
+  var i,d;
+  for(i=0;i<DOORS.length;i++){
+    d=DOORS[i];
+    if (d.orient==="v"){
+      if (Math.abs(px-d.x)<=pad+8 && py>=d.y-pad && py<=d.y+d.len+pad) return true;
+    } else {
+      if (Math.abs(py-d.y)<=pad+8 && px>=d.x-pad && px<=d.x+d.len+pad) return true;
     }
-    addWall(cx, y, x+w-cx, h);
-  } else {
-    var cy = y;
-    for (var j=0;j<doors.length;j++){
-      addWall(x, cy, w, doors[j].a-cy);
-      cy = doors[j].b;
+  }
+  return false;
+}
+
+function buildMapGrid(){
+  GW = Math.ceil(WW/CELL); GH = Math.ceil(WH/CELL);
+  ROOM_GRID = new Int8Array(GW*GH);
+  var i,k,x,y,x0,y0,x1,y1,r,rc,idx;
+  for(i=0;i<ROOM_GRID.length;i++) ROOM_GRID[i]=-1;
+  for(i=0;i<ROOMS.length;i++){
+    r=ROOMS[i];
+    for(k=0;k<r.rects.length;k++){
+      rc=r.rects[k];
+      x0=Math.max(0,rc.x/CELL|0); y0=Math.max(0,rc.y/CELL|0);
+      x1=Math.min(GW,(rc.x+rc.w+CELL-1)/CELL|0); y1=Math.min(GH,(rc.y+rc.h+CELL-1)/CELL|0);
+      for(y=y0;y<y1;y++) for(x=x0;x<x1;x++) ROOM_GRID[y*GW+x]=i;
     }
-    addWall(x, cy, w, y+h-cy);
+  }
+  var dirs=[[-1,0],[1,0],[0,-1],[0,1]];
+  // The hallway does not wrap over Zoe's bedroom; clip classification bleed.
+  var hallId=-1, zoeId=-1, alexId=-1;
+  for(i=0;i<ROOMS.length;i++){
+    if(ROOMS[i].id==="hall") hallId=i;
+    if(ROOMS[i].id==="zoe") zoeId=i;
+    if(ROOMS[i].id==="alex") alexId=i;
+  }
+  for(y=0;y<Math.ceil(48/CELL);y++){
+    for(x=Math.floor(708/CELL);x<GW;x++){
+      if(ROOM_GRID[y*GW+x]!==hallId) continue;
+      ROOM_GRID[y*GW+x] = (x*CELL>=928) ? alexId : zoeId;
+    }
+  }
+  // Flood-fill enclosed holes (icons, labels) to the nearest room.
+  var outside=new Uint8Array(GW*GH), stack=[], sp=0;
+  function pushOut(x,y){
+    if(x<0||y<0||x>=GW||y>=GH) return;
+    idx=y*GW+x;
+    if(outside[idx]||ROOM_GRID[idx]>=0) return;
+    outside[idx]=1; stack.push(x,y);
+  }
+  for(x=0;x<GW;x++){ pushOut(x,0); pushOut(x,GH-1); }
+  for(y=0;y<GH;y++){ pushOut(0,y); pushOut(GW-1,y); }
+  while(stack.length){
+    y=stack.pop(); x=stack.pop();
+    pushOut(x-1,y); pushOut(x+1,y); pushOut(x,y-1); pushOut(x,y+1);
+  }
+  function nearestRoom(x,y){
+    var rad,dx,dy,xx,yy,id;
+    for(rad=1;rad<=12;rad++){
+      for(dy=-rad;dy<=rad;dy++) for(dx=-rad;dx<=rad;dx++){
+        if(Math.abs(dx)!==rad && Math.abs(dy)!==rad) continue;
+        xx=x+dx; yy=y+dy;
+        if(xx<0||yy<0||xx>=GW||yy>=GH) continue;
+        id=ROOM_GRID[yy*GW+xx];
+        if(id>=0) return id;
+      }
+    }
+    return -1;
+  }
+  for(y=0;y<GH;y++) for(x=0;x<GW;x++){
+    idx=y*GW+x;
+    if(ROOM_GRID[idx]>=0 || outside[idx]) continue;
+    var nr=nearestRoom(x,y);
+    if(nr>=0) ROOM_GRID[idx]=nr;
+  }
+  BLOCK_GRID = new Uint8Array(GW*GH);
+  for(i=0;i<BLOCK_GRID.length;i++) if(ROOM_GRID[i]<0) BLOCK_GRID[i]=1;
+  for(y=0;y<GH;y++){
+    for(x=0;x<GW;x++){
+      var a=ROOM_GRID[y*GW+x];
+      if(x<GW-1){
+        var b=ROOM_GRID[y*GW+x+1];
+        if(a!==b && (a>=0||b>=0) && !inDoorOpening((x+1)*CELL, y*CELL+CELL/2, 14)){
+          if(a>=0) BLOCK_GRID[y*GW+x]=1;
+          if(b>=0) BLOCK_GRID[y*GW+x+1]=1;
+        }
+      }
+      if(y<GH-1){
+        var b2=ROOM_GRID[(y+1)*GW+x];
+        if(a!==b2 && (a>=0||b2>=0) && !inDoorOpening(x*CELL+CELL/2, (y+1)*CELL, 14)){
+          if(a>=0) BLOCK_GRID[y*GW+x]=1;
+          if(b2>=0) BLOCK_GRID[(y+1)*GW+x]=1;
+        }
+      }
+    }
+  }
+  for(i=0;i<FURN.length;i++){
+    var f=FURN[i];
+    x0=Math.max(0,f.x/CELL|0); y0=Math.max(0,f.y/CELL|0);
+    x1=Math.min(GW,(f.x+f.w+CELL-1)/CELL|0); y1=Math.min(GH,(f.y+f.h+CELL-1)/CELL|0);
+    for(y=y0;y<y1;y++) for(x=x0;x<x1;x++) BLOCK_GRID[y*GW+x]=1;
+  }
+  // Punch walkable corridors at every doorway and fill any void gaps there.
+  function paintCorridor(px0,py0,px1,py1, idA, idB){
+    var xa=Math.max(0,Math.min(px0,px1)/CELL|0), ya=Math.max(0,Math.min(py0,py1)/CELL|0);
+    var xb=Math.min(GW,(Math.max(px0,px1)/CELL|0)+1), yb=Math.min(GH,(Math.max(py0,py1)/CELL|0)+1);
+    var xx,yy,ii,id;
+    for(yy=ya;yy<yb;yy++) for(xx=xa;xx<xb;xx++){
+      ii=yy*GW+xx;
+      if(ROOM_GRID[ii]<0){
+        id=nearestRoom(xx,yy);
+        if(id!==idA && id!==idB && idA>=0) id=idA;
+        if(id>=0) ROOM_GRID[ii]=id;
+      }
+      // keep furniture blocked except we want doors clear: skip if this cell is furniture
+      if(!inFurnCell(xx,yy) && ROOM_GRID[ii]>=0) BLOCK_GRID[ii]=0;
+    }
+  }
+  function inFurnCell(x,y){
+    var px=x*CELL+CELL/2, py=y*CELL+CELL/2, fi,f;
+    for(fi=0;fi<FURN.length;fi++){
+      f=FURN[fi];
+      if(px>=f.x&&px<f.x+f.w&&py>=f.y&&py<f.y+f.h) return true;
+    }
+    return false;
+  }
+  function roomIndex(id){ var t; for(t=0;t<ROOMS.length;t++) if(ROOMS[t].id===id) return t; return 0; }
+  var d,half=40;
+  for(i=0;i<DOORS.length;i++){
+    d=DOORS[i];
+    if(d.orient==="v") paintCorridor(d.x-half, d.y, d.x+half, d.y+d.len, roomIndex(d.a), roomIndex(d.b));
+    else paintCorridor(d.x, d.y-half, d.x+d.len, d.y+half, roomIndex(d.a), roomIndex(d.b));
+  }
+  // Extra clearance at the stepped hall-to-master approach
+  paintCorridor(760, 575, 860, 660, roomIndex("hall"), roomIndex("master"));
+  // Living-hall opening is irregular; punch a deeper, wider passage
+  paintCorridor(515, 370, 650, 530, roomIndex("living"), roomIndex("hall"));
+  // Kids bath west door had a void pocket from the threshold
+  paintCorridor(940, 378, 1080, 515, roomIndex("kidsBath"), roomIndex("hall"));
+  paintCorridor(236, 620, 272, 710, roomIndex("dining"), roomIndex("dining"));
+  // Unblock tiny interior wall islands (icons) that aren't furniture or real walls
+  var xx,yy,ii,rad,dx,dy,nid,nearOther,nearOut,nearFloor2,allSame;
+  for(yy=2;yy<GH-2;yy++) for(xx=2;xx<GW-2;xx++){
+    ii=yy*GW+xx;
+    if(!BLOCK_GRID[ii] || inFurnCell(xx,yy)) continue;
+    nid=ROOM_GRID[ii];
+    nearOther=0; nearOut=0; nearFloor2=0;
+    for(dy=-2;dy<=2;dy++) for(dx=-2;dx<=2;dx++){
+      var n=ROOM_GRID[(yy+dy)*GW+(xx+dx)];
+      var b=BLOCK_GRID[(yy+dy)*GW+(xx+dx)];
+      if(n<0) nearOut++;
+      else if(nid>=0 && n!==nid) nearOther++;
+      else if(n>=0 && !b) nearFloor2++;
+    }
+    if(nearFloor2>=8 && nearOther<=2 && nearOut<=2){
+      if(nid<0){
+        var nr=nearestRoom(xx,yy);
+        if(nr>=0) ROOM_GRID[ii]=nr;
+      }
+      BLOCK_GRID[ii]=0;
+    }
+  }
+  // Eat leftover interior voids (icon holes) without filling exterior bays.
+  var pass,changed,nroom,maj,mc,q,nb8=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
+  for(pass=0;pass<16;pass++){
+    changed=0;
+    var nextR=new Int8Array(ROOM_GRID), nextB=new Uint8Array(BLOCK_GRID);
+    for(yy=1;yy<GH-1;yy++) for(xx=1;xx<GW-1;xx++){
+      ii=yy*GW+xx;
+      if(ROOM_GRID[ii]>=0) continue;
+      nroom=0; maj=-1; mc=0;
+      var counts=[0,0,0,0,0,0,0,0,0,0];
+      for(q=0;q<8;q++){
+        var nid2=ROOM_GRID[(yy+nb8[q][1])*GW+(xx+nb8[q][0])];
+        if(nid2<0) continue;
+        nroom++;
+        counts[nid2]++;
+        if(counts[nid2]>mc){mc=counts[nid2]; maj=nid2;}
+      }
+      if(nroom>=5 && maj>=0){
+        nextR[ii]=maj;
+        if(!inFurnCell(xx,yy)) nextB[ii]=0;
+        changed++;
+      }
+    }
+    ROOM_GRID=nextR; BLOCK_GRID=nextB;
+    if(!changed) break;
+  }
+  WALLS=[];
+  var seen=new Uint8Array(GW*GH);
+  function nearFloor(x,y,rad){
+    var dx,dy,xx,yy;
+    for(dy=-rad;dy<=rad;dy++) for(dx=-rad;dx<=rad;dx++){
+      xx=x+dx; yy=y+dy;
+      if(xx<0||yy<0||xx>=GW||yy>=GH) continue;
+      if(ROOM_GRID[yy*GW+xx]>=0 && !BLOCK_GRID[yy*GW+xx]) return true;
+    }
+    return false;
+  }
+  function isWallCell(x,y){
+    if(x<0||y<0||x>=GW||y>=GH) return false;
+    if(!BLOCK_GRID[y*GW+x]) return false;
+    if(inFurnCell(x,y)) return false;
+    return nearFloor(x,y,3);
+  }
+  for(y=0;y<GH;y++) for(x=0;x<GW;x++){
+    if(!isWallCell(x,y) || seen[y*GW+x]) continue;
+    var maxw=1;
+    while(x+maxw<GW && isWallCell(x+maxw,y) && !seen[y*GW+x+maxw]) maxw++;
+    var maxh=1, good=true;
+    while(y+maxh<GH && good){
+      for(k=0;k<maxw;k++) if(!isWallCell(x+k,y+maxh) || seen[(y+maxh)*GW+x+k]){good=false;break;}
+      if(good) maxh++;
+    }
+    var yy,xx;
+    for(yy=y;yy<y+maxh;yy++) for(xx=x;xx<x+maxw;xx++) seen[yy*GW+xx]=1;
+    WALLS.push({x:x*CELL,y:y*CELL,w:maxw*CELL,h:maxh*CELL});
+  }
+  // Rebuild room rects from the final grid so filled holes and door corridors draw as floor.
+  var ri,sx,sy,sw,sh,sk,sgood,sxx,syy,seenR;
+  for(ri=0;ri<ROOMS.length;ri++){
+    seenR=new Uint8Array(GW*GH);
+    var nlist=[];
+    for(sy=0;sy<GH;sy++) for(sx=0;sx<GW;sx++){
+      if(ROOM_GRID[sy*GW+sx]!==ri || seenR[sy*GW+sx]) continue;
+      sw=1;
+      while(sx+sw<GW && ROOM_GRID[sy*GW+sx+sw]===ri && !seenR[sy*GW+sx+sw]) sw++;
+      sh=1; sgood=true;
+      while(sy+sh<GH && sgood){
+        for(sk=0;sk<sw;sk++) if(ROOM_GRID[(sy+sh)*GW+sx+sk]!==ri || seenR[(sy+sh)*GW+sx+sk]){sgood=false;break;}
+        if(sgood) sh++;
+      }
+      for(syy=sy;syy<sy+sh;syy++) for(sxx=sx;sxx<sx+sw;sxx++) seenR[syy*GW+sxx]=1;
+      nlist.push({x:sx*CELL,y:sy*CELL,w:sw*CELL,h:sh*CELL});
+    }
+    ROOMS[ri].rects=nlist;
   }
 }
-(function buildWalls(){
-  addWall(24,24,1632,16);
-  addWall(24,940,1632,16);
-  addWall(24,24,16,932);
-  addWall(1640,24,16,932);
-  wallDoors(512,40,16,460,[{a:180,b:320}], false);
-  wallDoors(872,40,16,460,[{a:160,b:340}], false);
-  wallDoors(40,492,1600,16,[{a:160,b:300},{a:600,b:740},{a:1080,b:1280}], true);
-  wallDoors(40,632,1600,16,[{a:420,b:560},{a:850,b:990},{a:1160,b:1270},{a:1400,b:1540}], true);
-  wallDoors(292,640,16,300,[{a:720,b:840}], false);
-  addWall(752,640,16,300);
-  addWall(1112,640,16,300);
-  addWall(1312,640,16,300);
-})();
+buildMapGrid();
+
+function gridRoom(x,y){
+  var gx=x/CELL|0, gy=y/CELL|0;
+  if(!ROOM_GRID||gx<0||gy<0||gx>=GW||gy>=GH) return null;
+  var id=ROOM_GRID[gy*GW+gx];
+  return id>=0?ROOMS[id]:null;
+}
 
 /* ---------------- Helpers ---------------- */
 function clamp(v,a,b){ return v<a?a:v>b?b:v; }
@@ -101,8 +305,17 @@ function dist(ax,ay,bx,by){ var dx=ax-bx,dy=ay-by; return Math.sqrt(dx*dx+dy*dy)
 function rand(a,b){ return a+Math.random()*(b-a); }
 function pick(arr){ return arr[arr.length*Math.random()|0]; }
 function inRect(x,y,r){ return x>=r.x && x<=r.x+r.w && y>=r.y && y<=r.y+r.h; }
+function inRoom(x,y,room){
+  if (gridRoom(x,y)===room) return true;
+  var R=room.rects,i;
+  for(i=0;i<R.length;i++) if(inRect(x,y,R[i])) return true;
+  return false;
+}
 function roomAt(x,y){
-  for (var i=0;i<ROOMS.length;i++) if (inRect(x,y,ROOMS[i])) return ROOMS[i];
+  var g=gridRoom(x,y);
+  if(g) return g;
+  var i;
+  for (i=0;i<ROOMS.length;i++) if (inRoom(x,y,ROOMS[i])) return ROOMS[i];
   return null;
 }
 function circleRectHit(cx,cy,r,rc){
@@ -135,6 +348,22 @@ function resolveCircleRects(cx,cy,r,rects){
   return {x:x,y:y};
 }
 function solids(){ return WALLS.concat(FURN); }
+function nearbyBlockedRects(x,y,r){
+  var out=[], pad=r+CELL*2;
+  var x0=Math.max(0,(x-pad)/CELL|0), y0=Math.max(0,(y-pad)/CELL|0);
+  var x1=Math.min(GW,((x+pad)/CELL|0)+1), y1=Math.min(GH,((y+pad)/CELL|0)+1);
+  var gx,gy,run,xx;
+  for(gy=y0;gy<y1;gy++){
+    gx=x0;
+    while(gx<x1){
+      if(!BLOCK_GRID[gy*GW+gx]){ gx++; continue; }
+      run=gx;
+      while(gx<x1 && BLOCK_GRID[gy*GW+gx]) gx++;
+      out.push({x:run*CELL,y:gy*CELL,w:(gx-run)*CELL,h:CELL});
+    }
+  }
+  return out;
+}
 
 /* ---------------- Audio (quiet WebAudio, no files) ---------------- */
 var AC=null, master=null, humGain=null, humNodes=null;
@@ -252,9 +481,11 @@ function resetRun(levelId){
   toastText=""; toastTimer=0;
   flashClean=0; dockGlow=0;
   zoomy = {
-    x: DOCK.x+DOCK.w/2, y: DOCK.y+DOCK.h/2,
-    vx:0, vy:0, r:24, ang:-Math.PI/2, suck:0, face:"happy"
+    x: DOCK.x+DOCK.w/2, y: DOCK.y+DOCK.h+36,
+    vx:0, vy:0, r:32, ang:-Math.PI/2, suck:0, face:"happy"
   };
+  var zr=resolveCircleRects(zoomy.x,zoomy.y,zoomy.r,nearbyBlockedRects(zoomy.x,zoomy.y,zoomy.r));
+  zoomy.x=zr.x; zoomy.y=zr.y;
   fitCam();
   spawnCrumbs();
   spawnHazards();
@@ -278,44 +509,41 @@ function spawnCrumbs(){
     var room=ROOMS[r];
     if (!crumbInScope(room.id)) continue;
     if (room.id==="hall" && mode!=="house" && mode!=="hall") continue;
-    var n = room.id==="hall" ? 8 : room.id==="kidsBath"||room.id==="masterBath" ? 10 : room.id==="living"||room.id==="kitchen" ? 22 : 16;
-    var tries=0;
+    var n = room.id==="hall" ? 8 : room.id==="kidsBath"||room.id==="masterBath" ? 8 : room.id==="living"||room.id==="kitchen"||room.id==="dining" ? 20 : 14;
+    var tries=0, p;
     while (crumbs.filter(function(c){return c.room===room.id;}).length<n && tries++<400){
-      var x=rand(room.x+28, room.x+room.w-28);
-      var y=rand(room.y+28, room.y+room.h-28);
-      if (blockedAt(x,y,8)) continue;
-      if (inRect(x,y,DOCK)) continue;
-      crumbs.push({x:x,y:y,got:false,kind:pick(types),room:room.id,wiggle:rand(0,6.28)});
+      p=pickInRoom(room, 16);
+      crumbs.push({x:p.x,y:p.y,got:false,kind:pick(types),room:room.id,wiggle:rand(0,6.28)});
     }
   }
 }
 function spawnHazards(){
   hazards=[];
   function add(kind,x,y,room){
-    if (mode!=="house" && room!==mode && room!=="hall") return;
+    if (mode!=="house" && room!==mode && room!=="hall" && room!=="dining") return;
     hazards.push({kind:kind,x:x,y:y,room:room,used:false,spin:rand(0,6)});
   }
-  add("sock", 340, 880, "master");
-  add("sock", 820, 880, "alex");
-  add("sock", 1480, 880, "zoe");
-  add("cord", 1420, 380, "living");
-  add("cord", 100, 420, "kitchen");
-  add("lego", 1080, 800, "alex");
-  add("lego", 1000, 624, "hall");
-  add("sock", 80, 624, "hall");
+  add("sock", 820, 800, "master");
+  add("sock", 1120, 300, "alex");
+  add("sock", 900, 300, "zoe");
+  add("cord", 720, 760, "living");
+  add("cord", 200, 420, "kitchen");
+  add("lego", 1120, 220, "alex");
+  add("lego", 850, 520, "hall");
+  add("sock", 640, 300, "hall");
 }
 function spawnToys(){
   toys=[];
   var spots = {
-    kitchen:    {x:120,y:120, name:"wooden spoon"},
-    dining:     {x:790,y:120, name:"tiny cup"},
-    living:     {x:980,y:420, name:"crayons"},
-    hall:       {x:200,y:575, name:"toy car"},
-    masterBath: {x:220,y:900, name:"rubber duck"},
-    master:     {x:700,y:880, name:"soft book"},
-    alex:       {x:1080,y:880, name:"dino figure"},
-    kidsBath:   {x:1220,y:900, name:"bath boat"},
-    zoe:        {x:1600,y:880, name:"star clip"}
+    kitchen:    {x:200,y:70, name:"wooden spoon"},
+    dining:     {x:60,y:780, name:"tiny cup"},
+    living:     {x:540,y:780, name:"crayons"},
+    hall:       {x:620,y:280, name:"toy car"},
+    masterBath: {x:820,y:1020, name:"rubber duck"},
+    master:     {x:1100,y:820, name:"soft book"},
+    alex:       {x:1130,y:50, name:"dino figure"},
+    kidsBath:   {x:1110,y:490, name:"bath boat"},
+    zoe:        {x:760,y:70, name:"star clip"}
   };
   for (var id in spots){
     if (!crumbInScope(id) && !(mode!=="house" && id===mode)) continue;
@@ -334,16 +562,34 @@ function spawnDoodle(){
   };
 }
 function blockedAt(x,y,r){
+  if (BLOCK_GRID){
+    var rad=Math.max(CELL, r|0), a,b,gx,gy;
+    for(a=-rad;a<=rad;a+=CELL) for(b=-rad;b<=rad;b+=CELL){
+      if(a*a+b*b>rad*rad) continue;
+      gx=(x+a)/CELL|0; gy=(y+b)/CELL|0;
+      if(gx<0||gy<0||gx>=GW||gy>=GH||BLOCK_GRID[gy*GW+gx]) return true;
+    }
+    return false;
+  }
   var s=solids(),i;
   for(i=0;i<s.length;i++) if (circleRectHit(x,y,r,s[i])) return true;
   return false;
 }
-function findOpen(room,r){
-  for (var i=0;i<80;i++){
-    var x=rand(room.x+30,room.x+room.w-30), y=rand(room.y+30,room.y+room.h-30);
-    if (!blockedAt(x,y,r) && !inRect(x,y,DOCK)) return {x:x,y:y};
+function pickInRoom(room,pad){
+  var R=room.rects, tries,i,rc,x,y,area=0,t,acc,big=[];
+  for(i=0;i<R.length;i++) if(R[i].w>pad*2+4 && R[i].h>pad*2+4){ big.push(R[i]); area+=R[i].w*R[i].h; }
+  if(!big.length){ big=R; area=0; for(i=0;i<R.length;i++) area+=R[i].w*R[i].h; }
+  for(tries=0;tries<80;tries++){
+    t=Math.random()*area; acc=0; rc=big[0];
+    for(i=0;i<big.length;i++){ acc+=big[i].w*big[i].h; if(t<=acc){rc=big[i];break;} }
+    x=rand(rc.x+pad, rc.x+Math.max(rc.x+pad+1, rc.x+rc.w-pad));
+    y=rand(rc.y+pad, rc.y+Math.max(rc.y+pad+1, rc.y+rc.h-pad));
+    if (!blockedAt(x,y,Math.min(pad,10)) && !inRect(x,y,DOCK) && inRoom(x,y,room)) return {x:x,y:y};
   }
-  return {x:room.x+room.w/2,y:room.y+room.h/2};
+  return {x:room.cx,y:room.cy};
+}
+function findOpen(room,r){
+  return pickInRoom(room, Math.max(16,r||16));
 }
 
 function showToast(t){ toastText=t; toastTimer=2.2; }
@@ -397,7 +643,7 @@ function updateZoomy(dt){
   if (spd>8) zoomy.ang = Math.atan2(zoomy.vy,zoomy.vx);
 
   var nx=zoomy.x+zoomy.vx*dt, ny=zoomy.y+zoomy.vy*dt;
-  var res=resolveCircleRects(nx,ny,zoomy.r,solids());
+  var res=resolveCircleRects(nx,ny,zoomy.r,nearbyBlockedRects(nx,ny,zoomy.r));
   // If resolved far, cancel velocity into walls
   if (Math.abs(res.x-nx)>0.1) zoomy.vx*=0.2;
   if (Math.abs(res.y-ny)>0.1) zoomy.vy*=0.2;
@@ -473,7 +719,7 @@ function updateDoodle(dt){
   var dx=doodle.tx-doodle.x, dy=doodle.ty-doodle.y, L=Math.sqrt(dx*dx+dy*dy)||1;
   var sp = doodle.state==="chase"? 160 : 90;
   var nx=doodle.x+dx/L*sp*dt, ny=doodle.y+dy/L*sp*dt;
-  var res=resolveCircleRects(nx,ny,doodle.r,solids());
+  var res=resolveCircleRects(nx,ny,doodle.r,nearbyBlockedRects(nx,ny,doodle.r));
   if (Math.abs(res.x-nx)+Math.abs(res.y-ny)>4){
     // pick a new point if stuck
     doodle.wait=0;
@@ -523,7 +769,7 @@ function updatePickups(dt){
         zoomy.vx=0; zoomy.vy=0;
         var kx=zoomy.x-c.x, ky=zoomy.y-c.y, kl=Math.sqrt(kx*kx+ky*ky)||1;
         zoomy.x += kx/kl*28; zoomy.y += ky/kl*28;
-        var pushed=resolveCircleRects(zoomy.x,zoomy.y,zoomy.r,solids());
+        var pushed=resolveCircleRects(zoomy.x,zoomy.y,zoomy.r,nearbyBlockedRects(zoomy.x,zoomy.y,zoomy.r));
         zoomy.x=pushed.x; zoomy.y=pushed.y;
         hazardCool=1.4;
         break;
@@ -644,22 +890,17 @@ function beginWorld(){
 }
 function drawWorld(){
   beginWorld();
-  ctx.fillStyle="#243d2c";
+  ctx.fillStyle="#0c0c10";
   ctx.fillRect(-40,-40,WW+80,WH+80);
   var i;
   for(i=0;i<ROOMS.length;i++){
-    var r=ROOMS[i];
-    var dim = (state==="play" && mode!=="house" && r.id!==mode && r.id!=="hall");
+    var r=ROOMS[i], ri, rc;
+    var dim = (state==="play" && mode!=="house" && r.id!==mode && r.id!=="hall" && r.id!=="dining");
     ctx.fillStyle=r.floor;
-    ctx.fillRect(r.x,r.y,r.w,r.h);
+    for(ri=0;ri<r.rects.length;ri++){ rc=r.rects[ri]; ctx.fillRect(rc.x,rc.y,rc.w,rc.h); }
     if (dim){
       ctx.fillStyle="rgba(30,40,30,0.38)";
-      ctx.fillRect(r.x,r.y,r.w,r.h);
-    }
-    if (state==="play" && mode===r.id){
-      ctx.strokeStyle="rgba(255,255,255,0.7)";
-      ctx.lineWidth=6;
-      ctx.strokeRect(r.x+6,r.y+6,r.w-12,r.h-12);
+      for(ri=0;ri<r.rects.length;ri++){ rc=r.rects[ri]; ctx.fillRect(rc.x,rc.y,rc.w,rc.h); }
     }
   }
   for(i=0;i<RUGS.length;i++){
@@ -699,22 +940,26 @@ function drawWorld(){
       ctx.fillStyle="rgba(0,0,0,0.12)";
       if (f.w>f.h) ctx.fillRect(f.x+8,f.y+8,f.w-16,12);
       else ctx.fillRect(f.x+8,f.y+8,12,f.h-16);
+    } else if (f.k==="nogo"){
+      ctx.globalAlpha=0.85;
+      roundRect(ctx,f.x,f.y,f.w,f.h,6,true);
+      ctx.strokeStyle="rgba(255,220,220,0.6)";
+      ctx.lineWidth=2;
+      roundRect(ctx,f.x,f.y,f.w,f.h,6,false,true);
+      ctx.globalAlpha=1;
     } else {
       roundRect(ctx,f.x,f.y,f.w,f.h,8,true);
     }
   }
 
-  // labels (hallway sits left of the dock so they don't overlap)
   ctx.textAlign="center";
   ctx.textBaseline="middle";
   for(i=0;i<ROOMS.length;i++){
     var r2=ROOMS[i];
-    ctx.fillStyle="rgba(40,30,20,0.5)";
-    var fs = r2.id==="hall"? 26 : (r2.w<240? 20: 26);
+    ctx.fillStyle="rgba(40,30,20,0.55)";
+    var fs = (r2.id==="kidsBath"||r2.id==="masterBath")? 18 : 24;
     ctx.font="700 "+fs+"px -apple-system,'Chalkboard SE',Trebuchet MS,sans-serif";
-    var lx = r2.id==="hall" ? r2.x+260 : r2.id==="living" ? r2.x+150 : r2.x+r2.w/2;
-    var ly = r2.id==="hall" ? r2.y+r2.h/2 : r2.y+26;
-    ctx.fillText(r2.name, lx, ly);
+    ctx.fillText(r2.name, r2.cx, r2.cy);
   }
 
   for(i=0;i<WALLS.length;i++){
@@ -1109,17 +1354,14 @@ function drawTitle(){
   ctx.translate(0,0);
   // reuse world drawing in title space: set cam so worldTo... nah, draw locally
   var i,r;
-  ctx.fillStyle="#1e3a28";
+  ctx.fillStyle="#0c0c10";
   ctx.fillRect(-10,-10,WW+20,WH+20);
   for(i=0;i<ROOMS.length;i++){
     r=ROOMS[i];
     ctx.fillStyle = (hoverRoom&&hoverRoom.id===r.id)? shade(r.floor,1.08) : r.floor;
-    ctx.fillRect(r.x,r.y,r.w,r.h);
-    if (hoverRoom&&hoverRoom.id===r.id){
-      ctx.strokeStyle="#fff";
-      ctx.lineWidth=8;
-      ctx.strokeRect(r.x+4,r.y+4,r.w-8,r.h-8);
-    }
+    var ti,trc;
+    for(ti=0;ti<r.rects.length;ti++){ trc=r.rects[ti]; ctx.fillRect(trc.x,trc.y,trc.w,trc.h); }
+    // Highlight is the brighter fill only; stroking every rect looks messy on irregular rooms.
   }
   for(i=0;i<FURN.length;i++){
     ctx.fillStyle=FURN[i].c;
@@ -1137,11 +1379,9 @@ function drawTitle(){
   for(i=0;i<ROOMS.length;i++){
     r=ROOMS[i];
     ctx.fillStyle="rgba(40,30,20,0.72)";
-    var tfs = r.id==="hall"?30:(r.w<240?22:26);
+    var tfs = (r.id==="kidsBath"||r.id==="masterBath")? 20: 26;
     ctx.font="700 "+tfs+"px -apple-system,'Chalkboard SE',Trebuchet MS,sans-serif";
-    var tlx = r.id==="hall" ? r.x+260 : r.id==="living" ? r.x+150 : r.x+r.w/2;
-    var tly = r.id==="hall" ? r.y+r.h/2 : r.y+36;
-    ctx.fillText(r.name, tlx, tly);
+    ctx.fillText(r.name, r.cx, r.cy);
   }
   // little Zoomy & Doodle on title map
   ctx.restore();
@@ -1309,6 +1549,17 @@ window.__ZOOMY = {
   gatherAll: function(){
     var i; for(i=0;i<crumbs.length;i++) crumbs[i].got=true;
     for(i=0;i<toys.length;i++){ if(!toys[i].got){ toys[i].got=true; foundToys++; } }
-  }
+  },
+  sample: function(x,y){
+    var gx=x/CELL|0, gy=y/CELL|0, i=gy*GW+gx;
+    return {gx:gx,gy:gy,room:ROOM_GRID[i],block:BLOCK_GRID[i],cell:CELL};
+  },
+  mapInfo: function(){
+    return {
+      ww:WW, wh:WH, walls:WALLS.length, gw:GW, gh:GH, dock:DOCK, doors:DOORS,
+      rooms:ROOMS.map(function(r){ return {id:r.id,name:r.name,cx:r.cx,cy:r.cy,x:r.x,y:r.y,w:r.w,h:r.h,n:r.rects.length}; })
+    };
+  },
+  titleMap: function(){ return titleMap; }
 };
 })();
