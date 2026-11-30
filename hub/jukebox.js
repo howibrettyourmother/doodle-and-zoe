@@ -7,7 +7,7 @@
     {title:"NEW! Bubble Bath Babies", art:"hub/bubble-bath-babies.jpg", src:"/doodle-and-zoe/hub/videos/bubble-bath-babies-720p.mp4", poster:"/doodle-and-zoe/hub/videos/bubble-bath-babies-poster.jpg", kind:"video"},
     {title:"NEW! Snow Day Sledding", art:"hub/snow-day-sledding.jpg", src:"/doodle-and-zoe/hub/videos/snow-day-sledding-720p.mp4?v=2", poster:"/doodle-and-zoe/hub/videos/snow-day-sledding-poster.jpg?v=2", kind:"video"},
     {title:"NEW! Babies' Dance Party!", art:"hub/babies-dance-party.jpg", src:"/doodle-and-zoe/hub/videos/babies-dance-party-720p.mp4", poster:"/doodle-and-zoe/hub/videos/babies-dance-party-poster.jpg", kind:"video"},
-    {title:"NEW! Princess Tea Party", art:"hub/princess-tea-party.jpg", src:"/doodle-and-zoe/hub/videos/princess-tea-party-720p.mp4", poster:"/doodle-and-zoe/hub/videos/princess-tea-party-poster.jpg", kind:"video"},
+    {title:"NEW! Princess Tea Party", art:"hub/princess-tea-party.jpg", src:"/doodle-and-zoe/hub/videos/princess-tea-party-720p.mp4?v=2", poster:"/doodle-and-zoe/hub/videos/princess-tea-party-poster.jpg?v=2", kind:"video"},
     {title:"NEW! Bedtime Stars", art:"hub/bedtime-stars.jpg", src:"/doodle-and-zoe/hub/videos/bedtime-stars-720p.mp4", poster:"/doodle-and-zoe/hub/videos/bedtime-stars-poster.jpg", kind:"video"},
     {title:"Toots! Game Song", art:"hub/toots-zoe.jpg", src:"/alex-games/toots/game/m/intro.m4a"},
     {title:"Toots!", art:"hub/toots-zoe.jpg", src:"/alex-games/toots/song/toots-song.mp4", poster:"/alex-games/toots/song/cover.jpg", kind:"video"},
