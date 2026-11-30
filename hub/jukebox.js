@@ -5,6 +5,7 @@
     {title:"Babysitter Zoe!", art:"hub/zoe-babysitter-song.jpg", src:"/doodle-and-zoe/hub/videos/zoe-babysitter-song-720p.mp4", poster:"/doodle-and-zoe/hub/videos/zoe-babysitter-song-poster.jpg", kind:"video"},
     {title:"Babysitter Zoe 2: Beach Day!", art:"hub/beach-day-play-day.jpg", src:"/doodle-and-zoe/hub/videos/beach-day-play-day-720p.mp4", poster:"/doodle-and-zoe/hub/videos/beach-day-play-day-poster.jpg", kind:"video"},
     {title:"NEW! Babies' Dance Party!", art:"hub/babies-dance-party.jpg", src:"/doodle-and-zoe/hub/videos/babies-dance-party-720p.mp4", poster:"/doodle-and-zoe/hub/videos/babies-dance-party-poster.jpg", kind:"video"},
+    {title:"NEW! Bedtime Stars", art:"hub/bedtime-stars.jpg", src:"/doodle-and-zoe/hub/videos/bedtime-stars-720p.mp4", poster:"/doodle-and-zoe/hub/videos/bedtime-stars-poster.jpg", kind:"video"},
     {title:"Toots! Game Song", art:"hub/toots-zoe.jpg", src:"/alex-games/toots/game/m/intro.m4a"},
     {title:"Toots!", art:"hub/toots-zoe.jpg", src:"/alex-games/toots/song/toots-song.mp4", poster:"/alex-games/toots/song/cover.jpg", kind:"video"},
     {title:"Zoe Bean", art:"hub/zoe-bean.jpg", src:"/doodle-and-zoe/hub/videos/zoe-bean-720p.mp4", poster:"/doodle-and-zoe/hub/videos/zoe-bean-poster.jpg", kind:"video"},
